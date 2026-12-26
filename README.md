@@ -15,6 +15,7 @@ meridian-website/
 │   ├── site.css                    # Homepage, privacy and 404 styling (tokens at the top)
 │   └── styles.css                  # Older styling, still used by /diagnostic
 ├── js/
+│   ├── glass.js                    # Homepage: liquid glass on the hero email bar
 │   ├── main.js                     # Homepage: nav, hero email box, tool cards, cost calculator, contact form
 │   ├── forms.js                    # Sends the contact form and diagnostic through Web3Forms
 │   └── meridian-flow.js            # The missed-call animation (How It Works)
