@@ -154,20 +154,20 @@ body:has(.hero) .site-header:not(.scrolled) { background: transparent; border-bo
 
 .hero-card {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(640px, calc(100% - 2 * var(--gutter)));
+  width: min(620px, calc(100% - 2 * var(--gutter)));
   display: grid; grid-template-columns: 1fr auto; gap: 10px;
-  padding: 22px 24px 18px;
-  border-radius: 64px;
+  padding: 20px 20px 16px;
+  border-radius: 12px;
   font-family: var(--font-head);
 }
 .hero-card input {
-  min-width: 0; min-height: 50px; padding: 0 22px;
+  min-width: 0; min-height: 44px; padding: 0 14px;
   font: inherit; font-size: 1.0625rem; color: var(--navy);
-  border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px; background: rgba(255, 255, 255, .42);
+  border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; background: rgba(255, 255, 255, .42);
 }
 .hero-card input::placeholder { color: var(--navy); opacity: .8; }
-.hero-card p { grid-column: 1 / -1; margin: 0; text-align: center; text-wrap: balance; font-size: 0.9375rem; color: var(--navy); }
-.hero-card .btn { min-height: 50px; padding: 0 24px; font-family: var(--font-head); font-size: 1rem; border-radius: 999px; }
+.hero-card p { grid-column: 1 / -1; margin: 0; text-align: left; text-wrap: balance; font-size: 0.9375rem; color: var(--navy); }
+.hero-card .btn { font-family: var(--font-head); font-size: 1rem; border-radius: 6px; }
 
 /* Liquid glass. js/glass.js draws the lens (bent background, lit rim) into a canvas behind the
    content and adds .lens. Until then, or if it can't run, this plain blur is what shows. */
@@ -440,7 +440,7 @@ body:has(.hero) .site-header:not(.scrolled) { background: transparent; border-bo
   .hero-strip { flex: none; flex-wrap: wrap; gap: 10px; padding: 0 10px; }
   .tile { flex: 1 1 calc((100% - 20px) / 3); height: 360px; }
   .hero-strip .tile:nth-of-type(n+4) { display: none; }
-  .hero-card { left: 20px; right: 20px; top: auto; bottom: 16px; width: auto; transform: none; padding: 20px 20px 16px; border-radius: 44px; grid-template-columns: 1fr; }
+  .hero-card { left: 20px; right: 20px; top: auto; bottom: 16px; width: auto; transform: none; grid-template-columns: 1fr; }
   .hero-actions .btn { width: 100%; }
   .metrics { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
   .metric + .metric { border-left: 0; }

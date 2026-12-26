@@ -39,7 +39,7 @@
 
   // bezel: width of the curved edge. depth: glass thickness, so how far it bends. All in px.
   var panels = [
-    { el: ".hero-card", scene: ".hero-strip", paint: paintHero, bezel: 30, depth: 62, blur: 11, tint: 0.34 }
+    { el: ".hero-card", scene: ".hero-strip", paint: paintHero, bezel: 26, depth: 62, blur: 11, tint: 0.34 }
   ];
 
   var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -75,10 +75,15 @@
     "  vec2 c = p - size * .5, q = abs(c) - size * .5 + radius;",
     "  float d = radius - length(max(q, 0.)) - min(max(q.x, q.y), 0.);",   // distance in from the edge
     "  vec2 side = (c.x < 0. ? vec2(-1., 1.) : vec2(1., 1.)) * (c.y < 0. ? vec2(1., -1.) : vec2(1.));",
-    "  vec2 n = side * (q.x > 0. && q.y > 0. ? normalize(q) : (q.x > q.y ? vec2(1., 0.) : vec2(0., 1.)));",
+    // Depth and direction for the curve itself. Near a corner the two edges melt together, so it has no crease.
+    "  vec2 e = max(size * .5 - abs(c), 0.);",
+    "  float mixed = max(bezel - abs(e.x - e.y), 0.) / bezel;",
+    "  float curve = min(e.x, e.y) - mixed * mixed * bezel * .25;",
+    "  float toX = e.x < e.y ? 1. - mixed * .5 : mixed * .5;",
+    "  vec2 n = side * normalize(vec2(toX, 1. - toX));",
 
     // A flat slab whose edge rolls off like a lens. Snell's law gives the bend.
-    "  float t = clamp(d / bezel, .004, 1.), u = 1. - t;",
+    "  float t = clamp(curve / bezel, .004, 1.), u = 1. - t;",
     "  float h = pow(1. - u * u * u, 1. / 3.);",
     "  float slope = u * u / (h * h);",
     "  vec3 ray = refract(vec3(0., 0., -1.), normalize(vec3(n * slope, 1.)), 1. / 1.5);",
@@ -164,7 +169,7 @@
     gl.uniform1f(uniforms.dpr, dpr);
     gl.uniform1f(uniforms.pad, PAD);
     gl.uniform1f(uniforms.radius, radius);
-    gl.uniform1f(uniforms.bezel, Math.min(panel.bezel, radius));
+    gl.uniform1f(uniforms.bezel, panel.bezel);
     gl.uniform1f(uniforms.depth, panel.depth);
     gl.uniform1f(uniforms.blur, panel.blur);
     gl.uniform1f(uniforms.tint, panel.tint);
