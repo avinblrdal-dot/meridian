@@ -163,28 +163,41 @@ body:has(.hero) .site-header:not(.scrolled) { background: transparent; border-bo
 .hero-card input {
   min-width: 0; min-height: 44px; padding: 0 14px;
   font: inherit; font-size: 1.0625rem; color: var(--navy);
-  border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; background: rgba(255, 255, 255, .42);
+  border: 0; border-radius: 9px; background: rgba(255, 255, 255, .6);
 }
 .hero-card input::placeholder { color: var(--navy); opacity: .8; }
 .hero-card p { grid-column: 1 / -1; margin: 0; text-align: left; text-wrap: balance; font-size: 0.9375rem; color: var(--navy); }
-.hero-card .btn { font-family: var(--font-head); font-size: 1rem; border-radius: 6px; }
+.hero-card .btn {
+  font-family: var(--font-head); font-size: 1rem; border-radius: 9px; border-color: rgba(255, 246, 214, .85);
+  background: linear-gradient(rgba(243, 214, 140, .84), rgba(219, 179, 92, .84));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 0 10px rgba(255, 249, 226, .55), 0 3px 8px rgba(38, 24, 12, .2);
+}
+.hero-card .btn:hover { background: linear-gradient(rgba(246, 222, 156, .94), rgba(214, 172, 80, .94)); }
 
 /* Liquid glass. js/glass.js draws the lens (bent background, lit rim) into a canvas behind the
    content and adds .lens. Until then, or if it can't run, this plain blur is what shows. */
 .hero-card {
   isolation: isolate;
-  background: rgba(255, 255, 255, .4);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(255, 252, 246, .72);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 0 14px rgba(255, 255, 255, .45),
+    inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 0 10px rgba(255, 255, 255, .5),
     0 22px 44px -14px rgba(27, 34, 51, .38), 0 4px 12px rgba(27, 34, 51, .1);
 }
 .lens-canvas { display: none; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-.lens { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 22px 44px -14px rgba(27, 34, 51, .38), 0 4px 12px rgba(27, 34, 51, .1); }
+.lens { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 7px 14px -5px rgba(255, 246, 222, .7), 0 26px 40px -14px rgba(27, 34, 51, .42), 0 2px 5px rgba(27, 34, 51, .12); }
 .lens .lens-canvas { display: block; }
+.lens input, .lens p { color: #fff; text-shadow: 0 0 1.5px rgba(38, 24, 12, .85), 0 1px 4px rgba(38, 24, 12, .75), 0 0 12px rgba(38, 24, 12, .6), 0 0 22px rgba(38, 24, 12, .4); }
+.lens input { background: none; }
+.lens input::placeholder { color: #fff; opacity: 1; }
+.lens input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-background-clip: text; background-clip: text; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .hero-card { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .hero-card input, .hero-card p { color: var(--navy); text-shadow: none; }
+  .hero-card input { background: var(--band); }
+  .hero-card input::placeholder { color: var(--navy); opacity: .8; }
+  .hero-card input:-webkit-autofill { -webkit-text-fill-color: var(--navy); }
   .lens .lens-canvas { display: none; }
 }
 
