@@ -1,9 +1,10 @@
 /* Liquid glass for the hero email bar.
    CSS can blur what is behind an element, but only Chrome can bend it. So the bar
    gets a canvas: we redraw the photos behind it, then a small shader refracts them
-   through a rounded slab of glass and lights the rim. The photos drift a little with
-   the pointer and the scroll, and the glass bends them as they go. It repaints only while
-   something is moving. If anything here fails, the bar keeps the plain blur from site.css. */
+   through a rounded slab of glass and lights the rim. The photos stay still: the glass
+   forms once as the bar comes in, and after that only the light on its rim follows the
+   pointer. It repaints only while something is moving. If anything here fails, the bar
+   keeps the plain blur from site.css. */
 (function () {
   "use strict";
 
@@ -15,8 +16,7 @@
   // BLUR and EDGE: how soft the photos look through the middle and through the curved edge.
   var BEZEL = 16, DEPTH = 13, BLUR = 2.5, EDGE = .8;
   var PAD = 24;
-  var GAP = 14;   // the widest space .hero-strip leaves between photos
-  var DRIFT = 14; // the furthest a photo moves. site.css makes the photos 16px bigger on each side to cover it.
+  var GAP = 14; // the widest space .hero-strip leaves between photos
   var REST = Math.atan2(-.8, -.6); // light from the top left
 
   var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -135,7 +135,7 @@
     var ready = Array.prototype.every.call(strip.querySelectorAll(".tile"), function (tile) {
       var img = tile.querySelector("img"), box = tile.getBoundingClientRect();
       if (!box.width) return true;
-      shown.push({ img: img, box: box, at: img.getBoundingClientRect() });
+      shown.push({ img: img, box: box });
       return img.complete && img.naturalWidth;
     });
     return ready ? shown : null;
@@ -160,16 +160,14 @@
     ctx.fillStyle = "#fff";
     ctx.fillRect(box.left - PAD, box.top - PAD, box.width + 2 * PAD, box.height + 2 * PAD);
     shown.forEach(function (photo) {
-      var img = photo.img, r = photo.box, at = photo.at;
-      var x = at.left + at.width / 2, y = at.top + at.height / 2;
-      var wide = Math.max(at.width, r.width + GAP + 2 * Math.abs(x - r.left - r.width / 2));
-      var k = Math.max(wide / img.naturalWidth, at.height / img.naturalHeight);
+      var img = photo.img, r = photo.box;
+      var k = Math.max((r.width + GAP) / img.naturalWidth, r.height / img.naturalHeight);
       var w = img.naturalWidth * k, h = img.naturalHeight * k;
       ctx.save();
       ctx.beginPath();
       ctx.rect(r.left - GAP / 2, r.top, r.width + GAP, r.height);
       ctx.clip();
-      ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+      ctx.drawImage(img, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
       ctx.restore();
     });
 
@@ -199,8 +197,8 @@
 
   // Motion. Each value in now eases toward the same value in goal.
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var now = { x: 0, y: 0, sun: REST, touch: 0 };
-  var goal = { x: 0, y: 0, sun: REST, touch: 0 };
+  var now = { sun: REST, touch: 0 };
+  var goal = { sun: REST, touch: 0 };
   var spot = { x: 0, y: 0 };  // the pointer
   var held = false;           // is the pointer over the photos
   var near = false, stale = true, failed = false;
@@ -211,20 +209,12 @@
 
   function aim() {
     var calm = still.matches || slow > SLOW; // a computer that can't keep up gets still glass
-    goal.x = goal.y = goal.touch = 0;
+    goal.touch = 0;
     goal.sun = REST;
-    if (!calm) {
-      var s = strip.getBoundingClientRect(), b = bar.getBoundingClientRect();
-      var way = (s.top + s.height / 2 - window.innerHeight / 2) / ((window.innerHeight + s.height) / 2);
-      goal.y = -Math.max(-1, Math.min(1, way * 2)) * (DRIFT - 2);
-      if (held) {
-        var px = Math.max(-1, Math.min(1, (spot.x - s.left - s.width / 2) / (s.width / 2)));
-        var py = Math.max(-1, Math.min(1, (spot.y - s.top - s.height / 2) / (s.height / 2)));
-        goal.x = -px * DRIFT;
-        goal.y -= py * 2;
-        goal.touch = 1;
-        goal.sun = Math.atan2((spot.y - b.top) / b.height - .5, (spot.x - b.left) / b.width - .5);
-      }
+    if (held && !calm) {
+      var b = bar.getBoundingClientRect();
+      goal.touch = 1;
+      goal.sun = Math.atan2((spot.y - b.top) / b.height - .5, (spot.x - b.left) / b.width - .5);
     }
     // The rim looks the same from either end of the light, so never turn more than a quarter circle.
     goal.sun += Math.PI * Math.round((now.sun - goal.sun) / Math.PI);
@@ -244,7 +234,7 @@
       var left = goal[key] - now[key];
       if (!left) return;
       stale = true;
-      if (calm || Math.abs(left) < (key === "sun" || key === "touch" ? .004 : .03)) { now[key] = goal[key]; return; }
+      if (calm || Math.abs(left) < .004) { now[key] = goal[key]; return; }
       now[key] += left * pull;
       moving = true;
     });
@@ -261,8 +251,6 @@
     }
 
     if (stale) {
-      strip.style.setProperty("--dx", now.x.toFixed(2) + "px");
-      strip.style.setProperty("--dy", now.y.toFixed(2) + "px");
       try {
         var shown = photos();
         if (shown) {
@@ -274,8 +262,6 @@
       } catch (e) {
         failed = true;
         bar.classList.remove("lens");
-        strip.style.removeProperty("--dx");
-        strip.style.removeProperty("--dy");
       }
     }
     now.sun = turn;
@@ -288,7 +274,7 @@
   }
   function expire() { stale = true; wake(); }
 
-  // site.css brings the bar in after the photos. On a phone it starts below the screen, so hold it
+  // site.css brings the bar in when the page opens. On a phone it starts below the screen, so hold it
   // until it is scrolled into view. The glass starts to form when the bar does.
   var seen = false, risen = getComputedStyle(bar).opacity !== "0";
   var rise = !risen && bar.getAnimations && bar.getAnimations()[0], began = performance.now();
@@ -306,7 +292,7 @@
   }, { threshold: .6 });
   arrived.observe(bar);
 
-  strip.addEventListener("animationend", expire); // the photos and the bar have landed
+  bar.addEventListener("animationend", expire); // the bar has landed
 
   function follow(e) {
     spot.x = e.clientX;
@@ -319,7 +305,6 @@
   strip.addEventListener("pointerdown", follow, { passive: true });
   strip.addEventListener("pointerleave", release);
   strip.addEventListener("pointercancel", release);
-  window.addEventListener("scroll", wake, { passive: true });
   if (still.addEventListener) still.addEventListener("change", expire);
 
   var resized = new ResizeObserver(expire);

@@ -20,7 +20,7 @@
   --gold-deep: #8A6A1F;
   --gold-light: #EDD08A;
   --gold-soft: #F6EDD6;
-  --band: #F6F5F2;
+  --band: #FBF7EE;
   --line: #E8E5DE;
   --field: #D9D6CE;
   --red: #B3361F;
@@ -76,7 +76,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
 select:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--gold-deep);
   outline-offset: 2px;
 }
 
