@@ -571,7 +571,7 @@ textarea:focus-visible, summary:focus-visible {
             </div>
             <div class="idle-time" id="clock-2">9:41</div>
             <div class="idle-date" id="today">Saturday, 7 September</div>
-            <div class="idle-hint">This is your customer's phone.<br>Tap the button below.</div>
+            <div class="idle-hint">This is your business's phone.<br>A customer is about to call.</div>
           </div>
 
           <!-- Incoming call -->
@@ -606,7 +606,7 @@ textarea:focus-visible, summary:focus-visible {
             <div class="msg-head">
               <div class="msg-avatar" id="msg-initials">SB</div>
               <div class="msg-who" id="msg-who">Sample Business</div>
-              <div class="msg-sub">Text message</div>
+              <div class="msg-sub" id="msg-sub">On the customer's phone</div>
             </div>
             <div class="thread" id="thread"></div>
           </div>
@@ -709,12 +709,21 @@ const DEFAULTS = {
   // Worth keeping true even in a simulation, so the message you demo is the
   // message you can actually afford to send later.
   message:
-    "Hi, it's {business_name}! Sorry we missed your call - we're with a " +
-    "client right now. Book online here: {booking_link} or reply to this " +
-    "text and we'll call you straight back.",
+    "Hi, it's {business_name}! Sorry we missed your call - we can't get " +
+    "to the phone right now. Book online here: {booking_link} or reply to " +
+    "this text and we'll get back to you.",
 };
 
-const STORE_KEY = 'meridian.demo.v1';
+/* A link like /demo?biz=Ivy+Lane+Hair&link=fresha.com opens with that name
+   already in place, so the owner sees their own business first. */
+const params = new URLSearchParams(location.search);
+const fromLink = {
+  business: (params.get('biz') || '').trim().slice(0, 40),
+  link: (params.get('link') || '').trim().slice(0, 80),
+};
+
+// Each named link keeps its own saved copy, so one salon never sees another's.
+const STORE_KEY = 'meridian.demo.v2' + (fromLink.business ? ':' + fromLink.business.toLowerCase() : '');
 
 /* ---- State ------------------------------------------------- */
 
@@ -863,7 +872,7 @@ function run() {
     showScreen('msg');
     $('#msg-initials').textContent = initials(cfg.business);
     $('#msg-who').textContent = cfg.business;
-    $('#cta-sub').textContent = 'Texting them back...';
+    $('#cta-sub').textContent = 'Now on the customer\'s phone...';
 
     const thread = $('#thread');
     thread.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
@@ -877,7 +886,7 @@ function run() {
     $('#thread').innerHTML =
       '<div class="bubble">' + escLinked(body) +
       '<div class="stamp"><span class="tick">✓</span> Delivered · ' + esc(time) +
-      ' · 6 seconds after the call</div></div>';
+      ' · right after the missed call</div></div>';
 
     addLog({ caller: cfg.caller, number: cfg.number, business: cfg.business,
              message: body, time });
@@ -1041,6 +1050,8 @@ for (const chip of document.querySelectorAll('.chip')) {
 /* ---- Boot ---------------------------------------------------- */
 
 load();
+if (fromLink.business) cfg.business = fromLink.business;
+if (fromLink.link) cfg.link = fromLink.link;
 fillForm();
 applyBranding();
 renderLog();

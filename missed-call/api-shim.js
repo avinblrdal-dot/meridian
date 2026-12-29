@@ -155,9 +155,9 @@
   /* Plain ASCII on purpose. Curly quotes and em dashes force UCS-2 and cut the
      per-segment limit from 160 to 70 characters. */
   var DEFAULT_TEMPLATE =
-    "Hi, it's {business_name}! Sorry we missed your call - we're with a client " +
-    'right now. Book online here: {booking_link} or reply to this text and ' +
-    "we'll call you straight back. ({hours})";
+    "Hi, it's {business_name}! Sorry we missed your call - we can't get to the " +
+    'phone right now. Book online here: {booking_link} or reply to this text and ' +
+    "we'll get back to you. ({hours})";
 
   function seedState() {
     return {
